@@ -600,6 +600,7 @@ body[data-tab="plan"] #p-plan,body[data-tab="test"] #p-test,body[data-tab="bk"] 
 .stbk{margin-top:0;break-inside:avoid;page-break-inside:avoid}.stbk+.stbk{margin-top:0}
 .stbk col,.stbk td:first-child{width:38%}.stbk td:nth-child(2){width:24%}
 @media print{.quick{display:none!important}}
+.mtq select{height:38px;border:1px solid var(--mk-line);border-radius:8px;background:#fff;padding:0 8px;font:500 14.5px var(--mk-sans);color:var(--mk-ink);outline:0;box-shadow:none;max-width:100%}.mtq select:focus{border-color:var(--mk-brand)}.mtq{flex-wrap:wrap}
 </style>
 </head>
 <body data-tab="plan">
@@ -804,8 +805,16 @@ var DEF={tab:'plan',age:0,rAge:65,lv:'',lvAmt:0,inc:0,dp:'',kAge:-1,pAge:0,fam:0
   g_op:0,g_ill:0,g_acc:0,g_job:0,g_die:0,d_ill:24,d_acc:6,d_job:6,   /* 幾歲發生、停工幾多個月 */
   s_op:0,s_ill:0,s_acc:0,s_job:0,s_die:0,s_long:0,s_infl:0,          /* 筆錢從邊度嚟：1 借、2 自己儲蓄、3 保險／已有安排、4 未想過 */
   h_em:0,h_ci:0,h_li:0,h_ac:0,h_sv:0,hv:'',                                 /* 已有：金額／有冇 */
-  cond:'cataract',clu:'',fc:''};
-var STR={tab:1,lv:1,dp:1,emp:1,job:1,cond:1,clu:1,hv:1,fc:1};
+  cond:'cataract',clu:'',fc:'',mt:''};
+var STR={tab:1,lv:1,dp:1,emp:1,job:1,cond:1,clu:1,hv:1,fc:1,mt:1};
+/* 醫療睇保障種類，唔睇金額（2026 年 11 月用家）：客人自己揀類別，系統按類別講足唔足夠 */
+var MT={full:['全數賠償，沒有自付額','ok','住院及手術費用一般全數賠償。'],
+  fullx:['全數賠償，有自付額','ok','大額開支有保障；自付額要自己付，可以由第一桶應急資金預留。'],
+  cap:['有保障上限（例如基本自願醫保、傳統住院計劃）','part','一般住院足夠，但大手術、癌症治療等大額開支可能超出上限。'],
+  corp:['只有公司醫療','part','公司醫療多數有上限，而且轉工、失業或退休後便沒有。'],
+  unk:['不清楚','unk','可以下次帶保單再看。']};
+function mtSel(){return '<label class="itin mtq"><span>是哪一類醫療保障？</span><select data-k="mt"><option value="">請選擇</option>'+Object.keys(MT).map(function(k){return '<option value="'+k+'"'+(s.mt===k?' selected':'')+'>'+MT[k][0]+'</option>';}).join('')+'</select></label>';}
+function mtNote(){return MT[s.mt]?'<span class="fine">'+MT[s.mt][2]+'</span>':'';}
 var s={};
 function reset(){for(var k in DEF)s[k]=DEF[k];s.gl=[];}
 reset();
@@ -988,6 +997,7 @@ function calc(){
     if(h>0)x=t>0?(h>=t?'ok':'part'):'unk';
     else if(a.hv.indexOf(i)>=0||ans.indexOf(3)>=0)x='unk';
     else if(ans.some(function(v){return v===1||v===4;})){x='want';var k0=ev.filter(function(k){return s['s_'+k]===1||s['s_'+k]===4;})[0];a.why[i]=(k0==='long'||k0==='infl'?SRC2:SRC1)[s['s_'+k0]];}
+    if(i==='med'&&x==='unk'&&MT[s.mt])x=MT[s.mt][1];
     if(i==='li'&&!a.liNeed&&x!=='ok'&&x!=='part'&&x!=='unk')x='none';
     if(i==='sv'&&!a.gCost&&x==='na')x='na';
     a.iS[i]=x;});
@@ -1166,7 +1176,8 @@ var ANSK={die:{1:'家人失去你的收入後，<b class="hl">向銀行借未必
 function ansTxt(k,v){return (ANSK[k]&&ANSK[k][v])||(k==='long'||k==='infl'?ANS2:ANS)[v];}
 function haveLine(o){
   if(!o.hk)return '';
-  if(!AMT[o.hk])return '<p class="note key">已有'+HVS[o.hk]+'保障。可以再看看保障範圍，例如是否包括私家醫院全單。</p>';
+  if(!AMT[o.hk]){if(o.hk!=='med')return '<p class="note key">已有'+HVS[o.hk]+'保障。</p>';var M=MT[s.mt];
+    return mtSel()+(!M?'<p class="fine">揀選類別，便可以看到是否足夠。</p>':'<p class="note '+(M[1]==='ok'?'key':M[1]==='part'?'warnbox':'')+'">'+(M[1]==='ok'?'<b class="hl">足夠。</b>':M[1]==='part'?'<b class="hl r">未必足夠。</b>':'')+M[2]+'</p>');}
   if(!o.have)return '<p class="fine">填上大約金額（可以留空），便可以看到是否足夠。</p>';
   if(!o.need)return '';
   var base=o.need!==o.cost?(o.hk==='ci'?'危疾保障一般以 3 至 5 年年薪計，最少約 ':o.hk==='li'?'按你今天的情況，人壽保障需要約 ':'需要約 ')+big(o.need)+'；':'';
@@ -1248,7 +1259,8 @@ function gapTxt(i,a){var h=n(s['h_'+i]),t=a.T[i];return AMT[i]&&h>0&&t>h?'仍差
 /* 最需要留意：只列客人自己講過嘅嘢（填咗金額但唔夠、自己答借／未想過、有但未確認）；乜都未講就列「如果今天發生」需要幾多 */
 function attnItems(a){var L=[];
   BK.forEach(function(b){b.it.forEach(function(i){var x=a.iS[i],t=a.T[i]||0,h=n(s['h_'+i]);
-    if(x==='part')L.push([0,t-h,'<b>'+HVS[i]+'</b>：需要約 '+big(t)+'，已有約 '+big(h)+'，<b class="hl r">仍差約 '+big(t-h)+'</b>']);
+    if(x==='part'&&i==='med')L.push([0,1e12,'<b>醫療</b>：'+(s.mt==='corp'?'只有公司醫療，<b class="hl r">轉工、失業或退休後便沒有</b>':'有保障上限，<b class="hl r">大手術、癌症治療等大額開支可能不足夠</b>')]);
+    else if(x==='part')L.push([0,t-h,'<b>'+HVS[i]+'</b>：需要約 '+big(t)+'，已有約 '+big(h)+'，<b class="hl r">仍差約 '+big(t-h)+'</b>']);
     if(x==='want')L.push([1,t,'<b>'+HVS[i]+'</b>：你選了「'+(a.why[i]||'')+'」，即是<b class="hl r">未有安排</b>'+(t?'；需要約 '+big(t):'')]);
     if(x==='unk')L.push([2,t,'<b>'+HVS[i]+'</b>：已有，但<b class="hl">未確認是否足夠</b>'+(AMT[i]&&t?'（需要約 '+big(t)+'）':'')]);});});
   a.evs.forEach(function(o){if(o.none||o.pend||o.ans!==2||o.k==='infl'||!evOk(o,a))return;
@@ -1275,17 +1287,18 @@ function stageTxt(a){ /* 唔同人生階段，重點唔同 */
   return ['<b>'+a.age+' 歲：</b>距離停止工作 '+a.workY+' 年。<b class="hl">重點是醫療保障和退休後的每月收入</b>，高風險的比例應該逐步下調。',
     '這個階段的重點：把部分資產轉為穩定的每月收入。','這個階段的重點：比例逐步下調，保留一部分抵銷通脹。'];
 }
-function itHead(i,a){var S=STT[a.iS[i]],g=gapTxt(i,a);return chip(i)+' '+st(S[0],S[1])+(g?' <span class="fine">'+g+'</span>':'');}
+function itHead(i,a){var S=STT[a.iS[i]],g=gapTxt(i,a);if(i==='med'&&MT[s.mt]&&a.iS.med!=='na')g=MT[s.mt][2];return chip(i)+' '+st(S[0],S[1])+(g?' <span class="fine">'+g+'</span>':'');}
 function bkRows(b,a){
   return '<div class="its">'+b.it.map(function(i){var has=a.hv.indexOf(i)>=0;
     var inp=AMT[i]?'<label class="itin"><span>已有大約金額</span><input type="text" data-m data-k="h_'+i+'" inputmode="numeric" placeholder="可留空"></label>':'<label class="itin chk"><input type="checkbox" data-hv="'+i+'"'+(has?' checked':'')+'>已經有</label>';
+    if(i==='med'&&(has||a.iS.med!=='na'&&a.iS.med!=='want'))inp+=mtSel();
     return '<div class="it"><div class="it-h" data-ih="'+i+'">'+itHead(i,a)+'</div><p data-ip="'+i+'"><span class="fine">需要：</span>'+target(i,a)+'</p>'+inp+'</div>';}).join('')+'</div>';
 }
 function bkFor(b){return EVK.filter(function(x){return EV[x].it.some(function(i){return b.it.indexOf(i)>=0;});});}
 function rBk(a){
   var S=stageTxt(a),act=document.activeElement;
   $('pyr1').innerHTML=pyramid(a);$('attn').innerHTML='<div class="attnbox"><h3>最需要留意</h3>'+attnHtml(a)+'</div>';
-  if(act&&act.closest&&act.closest('#bks')&&$('bks').firstChild){ /* 喺四桶金入面輸入緊：只更新狀態同需要，唔重畫輸入欄（否則焦點會走）*/
+  if(act&&act.closest&&act.closest('#bks')&&act.type==='text'&&$('bks').firstChild){ /* 喺四桶金入面輸入緊：只更新狀態同需要，唔重畫輸入欄（否則焦點會走）*/
     BK.forEach(function(b){var e=document.querySelector('#bks [data-bh="'+b.id+'"]');if(e)e.innerHTML=st(a.bS[b.id],BST[a.bS[b.id]]);
       b.it.forEach(function(i){var h=document.querySelector('#bks [data-ih="'+i+'"]');if(h)h.innerHTML=itHead(i,a);});});
     return;}
@@ -1323,12 +1336,12 @@ function rSum(a){
   $('sumEv').innerHTML='<table class="stbl"><thead><tr><th>如果發生</th><th>需要</th><th>你的打算</th></tr></thead><tbody>'+a.evs.map(function(o){
       var SRC=o.k==='long'||o.k==='infl'?SRC2:SRC1,res=o.pend?'<span class="fine">未填資料</span>':o.none?'<span class="fine">暫時不需要</span>':o.ans?SRC[o.ans]:'<span class="fine">未回答</span>';
       if(o.have&&o.need)res+='<br>'+(o.gap?st('warn','仍差 '+big(o.gap)):st('ok','足以應付'))+(o.need!==o.cost?'<small>'+(o.hk==='ci'?'危疾以 3 年年薪計':o.hk==='li'?'人壽以今天的情況計':'')+'</small>':'');
-      else if(o.ans===1||o.ans===4)res+='<br>'+st('warn','未有安排');else if(o.ans===3)res+='<br>'+st('unk','未確認金額');else if(o.ans===2&&evOk(o,a)&&o.k!=='infl')res+='<br>'+st('unk','未確認儲蓄');
+      else if(o.ans===1||o.ans===4)res+='<br>'+st('warn','未有安排');else if(o.k==='op'&&o.ans===3){var M=MT[s.mt];res+='<br>'+(M?st(M[1]==='ok'?'ok':M[1]==='part'?'warn':'unk',M[1]==='ok'?'足夠':M[1]==='part'?'未必足夠':'未確認'):st('unk','未確認類別'));}else if(o.ans===3)res+='<br>'+st('unk','未確認金額');else if(o.ans===2&&evOk(o,a)&&o.k!=='infl')res+='<br>'+st('unk','未確認儲蓄');
       return '<tr><td><b style="--c:var(--mk-cat-'+EV[o.k].c+')"><i class="mk-dot"></i> '+EV[o.k].n+'</b>'+(EV[o.k].g&&a.ok?'<small>'+o.E+' 歲'+(o.m?'，停工 '+durTxt(o.m):'')+'</small>':'')+'</td><td class="num">'+(evOk(o,a)?evAmt(o,a):'—')+'</td><td>'+res+'</td></tr>';}).join('')+'</tbody></table>';
   $('sumBk').innerHTML=BK.map(function(b,bi){
       return '<table class="stbl stbk">'+(bi?'':'<thead><tr><th>支撐</th><th>需要</th><th>已有</th></tr></thead>')+'<tbody><tr class="bkr"><td colspan="3">'+b.name+' '+st(a.bS[b.id],BST[a.bS[b.id]])+'</td></tr>'+b.it.map(function(i){var S=STT[a.iS[i]],h=n(s['h_'+i]),t=a.T[i];
         var need=AMT[i]?(t?big(t):'—'):'<span class="fine">'+{med:'住院及手術',an:'退休每月收入',inv:'長線增長',mpf:'長線累積'}[i]+'</span>';
-        return '<tr><td>'+chip(i)+'</td><td class="num">'+(i==='li'&&!t?'—':need)+'</td><td>'+(h?'<span class="num">'+big(h)+'</span> ':'')+st(S[0],a.iS[i]==='part'?'仍差 '+big(t-h):S[1])+'</td></tr>';}).join('')+'</tbody></table>';}).join('');
+        return '<tr><td>'+chip(i)+'</td><td class="num">'+(i==='li'&&!t?'—':need)+'</td><td>'+(h?'<span class="num">'+big(h)+'</span> ':'')+st(S[0],a.iS[i]==='part'&&AMT[i]?'仍差 '+big(t-h):i==='med'&&MT[s.mt]&&a.iS.med!=='na'?(a.iS.med==='part'?(s.mt==='corp'?'只有公司醫療':'有保障上限'):a.iS.med==='ok'?'足夠':S[1]):S[1])+'</td></tr>';}).join('')+'</tbody></table>';}).join('');
   $('pyr2').innerHTML=pyramid(a);
   $('fcPills').innerHTML=BK.map(function(b){return '<button type="button" class="pill" data-v="'+b.id+'" aria-pressed="'+(s.fc===b.id)+'">'+b.name+'</button>';}).join('');
   $('focus').innerHTML=s.fc&&a.bS[s.fc]?detail(s.fc,a):'';
