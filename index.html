@@ -704,7 +704,7 @@ body[data-tab="plan"] #p-plan,body[data-tab="test"] #p-test,body[data-tab="bk"] 
     <div id="tl2"></div>
     <div class="ertbl" id="evTbl"></div>
     <div id="opBox" class="opw" hidden>
-      <h3 class="sub">要做手術：公立與私家要等多久</h3>
+      <h3 class="sub">例子：公立與私家要等多久</h3>
       <div class="pills" data-set="cond">
         <button type="button" class="pill" data-v="cataract">白內障</button>
         <button type="button" class="pill" data-v="joint" id="jointPill" hidden>膝關節退化</button>
@@ -791,7 +791,7 @@ body[data-tab="plan"] #p-plan,body[data-tab="test"] #p-test,body[data-tab="bk"] 
 <footer class="mk-footer">
   <p class="dis">本工具只供面談時作理財教育及初步需求分析之用，所有數字均為按假設及所選項目作出的簡化估算，並不構成任何保險或投資產品的要約、招攬或專業意見。實際保障需要、產品條款及保費，須經詳細財務需要分析後才能確定。投資涉及風險。</p>
   <p class="dis">估算假設：生活費為假設數字，可自行修改；退休後生活費按現時七成計；計劃預設計至 90 歲（可自行修改），全部以今日幣值表示（「物價不斷上升」一項為將來的金額）；子女供養至 22 歲，父母至 90 歲（未填年齡分別作 15 年及 20 年）；危疾保障參考 3 至 5 年年薪；人壽保障為未償還按揭及負債，加家用及開支乘以家人仍需依靠的年期（伴侶作 10 年），再加為家人準備的心願（例如子女升學）；退休準備以退休後每月生活費乘以退休年數計算，只計已有的強積金，以及（如選擇日後仍會供款）日後強積金強制性供款；投資市值會上落，不計入（僱主及僱員各按有關入息 5%，有關入息上限 $30,000、下限 $7,100，計至 65 歲），並假設扣除通脹後只是保本；通脹假設每年 2.5%；停工時間可自行選擇；「要遲多久才可以停止工作」為示意，按所涉金額相當於多少年生活費計算；應急資金、意外按停工半年生活費計算。</p>
-  <p class="dis">資料來源：專科門診新症、白內障及全關節置換手術輪候時間取自醫院管理局開放數據（每季更新）；磁力共振輪候及私家醫療時間為一般參考情況，視乎醫院及醫生安排。私家手術收費、癌症醫療費用、危疾、意外及身故賠償數字取自《個人保險賠償報告》；患癌機會、平均預期壽命、住院人數及醫療保障覆蓋率取自醫院管理局香港癌症資料統計中心及政府統計處，詳見「理賠數據解讀」。</p>
+  <p class="dis">資料來源：專科門診新症、白內障及全關節置換手術輪候時間取自醫院管理局開放數據（每季更新）；磁力共振輪候及私家醫療時間為一般參考情況，視乎醫院及醫生安排。私家手術收費、癌症醫療費用、危疾、意外及身故賠償數字取自《個人保險賠償報告》；患癌機會、平均預期壽命、住院人數及醫療保障覆蓋率取自醫院管理局香港癌症資料統計中心及政府統計處，詳見「理賠數據解讀」。一次住院的平均賬單取自香港保險業聯會《2022 年醫療索償數據調查》（個人保單，平均賬面金額）。</p>
   <p class="mk-home-link"><a href="https://mkpa.netlify.app/" target="_blank" rel="noopener">MKPA 工具箱：更多實用工具 ↗</a></p>
   <p class="mk-copy">© <span class="mk-year">2026</span> Michael Koo Protection Alliance (MKPA). 版權所有。</p>
 </footer>
@@ -825,8 +825,8 @@ var DEF={tab:'plan',age:0,rAge:65,lv:'',lvAmt:0,inc:0,dp:'',kAge:-1,pAge:0,fam:0
   g_op:0,g_ill:0,g_acc:0,g_job:0,g_die:0,d_ill:24,d_acc:6,d_job:6,   /* 幾歲發生、停工幾多個月 */
   s_op:0,s_ill:0,s_acc:0,s_job:0,s_die:0,s_long:0,s_infl:0,          /* 筆錢從邊度嚟：1 借、2 自己儲蓄、3 保險／已有安排、4 未想過 */
   h_em:0,h_ci:0,h_li:0,h_ac:0,h_sv:0,hv:'',                                 /* 已有：金額／有冇 */
-  cond:'cataract',clu:'',fc:'',mt:'',mpfc:''};
-var STR={mpfc:1,tab:1,lv:1,dp:1,emp:1,job:1,cond:1,clu:1,hv:1,fc:1,mt:1};
+  cond:'cataract',clu:'',fc:'',mt:'',mpfc:'',room:'std'};
+var STR={room:1,mpfc:1,tab:1,lv:1,dp:1,emp:1,job:1,cond:1,clu:1,hv:1,fc:1,mt:1};
 /* 醫療睇保障種類，唔睇金額（2026 年 11 月用家）：客人自己揀類別，系統按類別講足唔足夠 */
 var MT={full:['全數賠償，沒有自付額','ok','住院及手術費用一般全數賠償。'],
   fullx:['全數賠償，有自付額','ok','大額開支有保障；自付額要自己付，可以由第一桶應急資金預留。'],
@@ -913,7 +913,10 @@ var GPRE=['置業或換樓','結婚','子女升學','海外升學','移民','創
 var JOBS=[['office','辦公室文職'],['prof','專業人士（會計、法律、工程、資訊科技等）'],['mgr','管理層'],['sales','銷售、地產、保險'],['retail','零售、餐飲及服務'],['tech','技術及維修'],['build','建築及體力工作'],['drive','運輸及駕駛'],['gov','公務員及紀律部隊'],['medic','醫護'],['edu','教育'],['free','自由工作、創作'],['home','家庭主婦／主夫'],['ret','已退休']];
 var RISKY={tech:1,build:1,drive:1};
 /* 壓力測試嘅事：it = 應付呢件事嘅支撐；g = 可以揀幾歲發生；d = 可以揀停工幾多個月 */
-var EV={op:{n:'要做手術',it:['med'],g:1,c:1},ill:{n:'大病要停工',it:['em','med','ci'],g:1,d:[6,12,24,36],c:3},acc:{n:'意外受傷要停工',it:['em','ac'],g:1,d:[3,6,12],c:4},job:{n:'失去工作',it:['em'],g:1,d:[3,6,12],c:8},
+/* 一次住院平均賬單：香港保險業聯會《2022 年醫療索償數據調查》個人保單表 3.3（平均賬面金額；報告冇公布住院中位數）。
+   用家：唔好加入理賠數據解讀（嗰邊係另一套數據），所以擺喺呢度；有新一年報告要更新。*/
+var HB={std:['標準房',65980],semi:['半私家房',79444],pvt:['私家房',147480]};
+var EV={op:{n:'要入院做手術',it:['med'],g:1,c:1},ill:{n:'大病要停工',it:['em','med','ci'],g:1,d:[6,12,24,36],c:3},acc:{n:'意外受傷要停工',it:['em','ac'],g:1,d:[3,6,12],c:4},job:{n:'失去工作',it:['em'],g:1,d:[3,6,12],c:8},
   die:{n:'比預期早離開',it:['li'],g:1,c:2},long:{n:'比計劃多活 10 年',it:['an','mpf'],c:5},infl:{n:'物價不斷上升',it:['sv','inv'],c:7}};
 /* 預設發生年齡：按工作年期分開擺，唔會疊埋一齊；早離開預設今日 */
 var EOFF={job:.15,acc:.35,ill:.55};
@@ -987,7 +990,7 @@ function calc(){
     var E=d.g?Math.min(cap,Math.max(age,n(s['g_'+k])||Math.min(cap,def))):0,m=d.d?(d.d.indexOf(s['d_'+k])>=0?s['d_'+k]:d.d[1]):0;
     var o={k:k,E:E,m:m,rows:[],cost:0,tot:'合共'};
     function r(l,dt,v){o.rows.push([l,dt,v]);}
-    if(k==='op'){var b=opBill();if(b)r('私家醫院手術全單收費',{cataract:'白內障日間手術',disc:'脊椎椎板切除手術'}[s.cond]+'，醫生費連醫院收費（2020 年資料）',b);o.tot='私家醫院約';}
+    if(k==='op'){var rm=HB[s.room]||HB.std;r('一次住院的平均賬單（'+rm[0]+'）','香港保險業聯會 2022 年個人醫保索償，平均數；未有公布中位數',rm[1]);o.tot='平均約';}
     if(k==='ill'){var t=minCancer();r('停工期間的生活費',money(a.lv)+' × '+m+' 個月',a.lv*m);
       r('治療開支（最少）',t?'主要癌症之中，每年醫療費用最低的一種（2019 年資料）':'視乎病情，未計入',t||null);
       o.hit=function(g){return g.age>=E&&g.age<=E+5;};}
@@ -1231,6 +1234,7 @@ function rTest(a){
     $('evTbl').innerHTML=!a.evs.length?'<p class="note">撳上面想看的事，便會加入時間線和下表；可以一件一件加。</p>':'<div class="er er-hd"><div>如果……</div><div>有多常發生？</div><div>需要多少錢？</div><div>這筆錢打算從哪裡來？</div></div>'+
       a.evs.map(function(o){var k=o.k,d=EV[k],SRC=k==='long'||k==='infl'?SRC2:SRC1;
         var set=a.ok&&d.g?'<div class="evset"><label><input type="number" data-k="g_'+k+'" min="'+a.age+'" max="'+(k==='die'||k==='op'?89:a.rAge-1)+'" value="'+o.E+'" inputmode="numeric"> 歲</label>'+
+          (k==='op'?'<label>病房 <select data-k="room">'+Object.keys(HB).map(function(x){return '<option value="'+x+'"'+((s.room||'std')===x?' selected':'')+'>'+HB[x][0]+'</option>';}).join('')+'</select></label>':'')+
           (d.d?'<label>停工 <select data-k="d_'+k+'">'+d.d.map(function(m){return '<option value="'+m+'"'+(m===o.m?' selected':'')+'>'+durTxt(m)+'</option>';}).join('')+'</select></label>':'')+'</div>':'';
         return '<div class="er" style="--c:var(--mk-cat-'+d.c+');--ci:var(--mk-cat-'+d.c+'-ink)">'+
           '<div class="er-n"><b><i class="mk-dot"></i>'+d.n+'</b>'+set+'</div>'+
@@ -1252,7 +1256,7 @@ function rTest(a){
 /* 「需要多少錢」大數字：物價一項講每月（將來金額），其他講今日幣值 */
 /* 呢件事有冇足夠資料出金額（壓力測試同總結用同一個條件）*/
 function evOk(o,a){return !!o.cost&&!o.pend&&(o.k==='op'||o.k==='die'||(a.lv&&(o.k!=='infl'||a.ok)));}
-function evAmt(o,a){if(o.k==='infl')return '每月 '+money(a.rlv*(o.f||1));return (o.k==='op'?'私家約 ':'')+(o.cost<1e5?money(o.cost):big(o.cost));}
+function evAmt(o,a){if(o.k==='infl')return '每月 '+money(a.rlv*(o.f||1));return o.k==='op'?'平均約 '+money(o.cost):(o.cost<1e5?money(o.cost):big(o.cost));}
 function impactLine(o,a){
   var gn=o.hits.map(function(g){return '「'+esc(g.name)+'」';}).join('、');
   if(o.k==='ill'||o.k==='acc'||o.k==='job')return '<b class="er-hl">'+durTxt(o.m)+'沒有工作收入</b>，生活費照樣要付。'+(gn?'同期想做的'+gn+'，準備的錢可能要先拿出來用，或者要推遲。':'');
