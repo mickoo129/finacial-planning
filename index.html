@@ -559,7 +559,7 @@ body[data-tab="plan"] #p-plan,body[data-tab="test"] #p-test,body[data-tab="bk"] 
 .er-hd{border-left:4px solid transparent;font-size:12.5px;font-weight:700;color:var(--mk-muted);padding-top:8px;padding-bottom:8px}
 .er-n b{display:flex;align-items:center;gap:7px;font-size:16px;color:var(--ci)}
 .er-n .evset{margin-top:6px;font-size:13.5px}
-.er-l{display:none}
+.er-l{display:none}.er-s .er-l{display:block;font-size:12px;font-weight:700;color:var(--mk-muted);margin-bottom:4px}
 .er p{margin:0}
 .er-amt{display:block;font:700 22px var(--mk-num);color:var(--ci);line-height:1.2}
 .er-i{margin-top:4px!important;font-size:13.5px;color:var(--mk-ink)}
@@ -620,6 +620,8 @@ body[data-tab="plan"] #p-plan,body[data-tab="test"] #p-test,body[data-tab="bk"] 
 .rettot{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--mk-bg);font-size:14px;line-height:1.6}.rettot p{margin:0 0 4px}
 @media (max-width:1279px){.bk .it{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bk .it-n{grid-column:1/-1}.bk .it-c:nth-child(2){grid-column:1/-1}}
 @media print{.bk{padding:6px 10px;border-top-width:3px;break-inside:avoid}.bk .it{padding:3px 2px;grid-template-columns:80px 1.3fr 1fr 1fr}}
+.fwarn{display:block;font-style:normal;font-size:12.5px;color:var(--mk-danger);margin-top:3px}.fwarn[hidden]{display:none}
+@media print{.mk-footer .dis{font-size:7pt;line-height:1.3}}
 </style>
 </head>
 <body data-tab="plan">
@@ -651,8 +653,8 @@ body[data-tab="plan"] #p-plan,body[data-tab="test"] #p-test,body[data-tab="bk"] 
     <h2>你想過怎樣的人生？</h2>
     <p class="lead">說說你的打算便可以，答幾多都可以，時間線會即時畫出來。標明「可留空」的不想填可以不填。</p>
     <div class="flds">
-      <label class="fld"><span>現時年齡</span><input type="number" data-k="age" min="18" max="80" step="1" inputmode="numeric" placeholder="例如 35"></label>
-      <label class="fld"><span>想工作到幾歲</span><input type="number" data-k="rAge" min="40" max="85" step="1" inputmode="numeric"></label>
+      <label class="fld"><span>現時年齡</span><input type="number" data-k="age" min="18" max="80" step="1" inputmode="numeric" placeholder="例如 35"><em class="fwarn" data-w="age" hidden>年齡要介乎 18 至 80 歲</em></label>
+      <label class="fld"><span>想工作到幾歲</span><input type="number" data-k="rAge" min="40" max="85" step="1" inputmode="numeric"><em class="fwarn" data-w="rAge" hidden>要大過現時年齡，現時當作做到 <b></b> 歲</em></label>
       <label class="fld"><span>計劃計到幾歲</span><select data-k="endA"><option value="85">85 歲</option><option value="90">90 歲</option><option value="95">95 歲</option><option value="100">100 歲</option></select></label>
     </div>
     <div class="persona">
@@ -958,7 +960,7 @@ function minCancer(){var C=EXT.claims&&EXT.claims.costs&&EXT.claims.costs.cancer
 function opBill(){var C=EXT.claims&&EXT.claims.costs&&EXT.claims.costs.fullBill2020,nm={disc:'椎板切除',cataract:'白內障'}[s.cond];if(!C||!nm)return 0;
   var r=C.filter(function(x){return x[0].indexOf(nm)===0;})[0];return r?r[2]+r[3]:0;}
 function calc(){
-  var a={},age=n(s.age);a.age=age;a.ok=age>=18;
+  var a={},age=n(s.age);a.bad=age>0&&(age<18||age>80);if(a.bad)age=0;a.age=age;a.ok=age>=18; /* 年齡唔合理：當未填，唔好照計 */
   a.rAge=Math.max(age+1,n(s.rAge)||65);a.workY=a.rAge-age;a.endA=[85,90,95,100].indexOf(n(s.endA))>=0?n(s.endA):90;a.retY=Math.max(0,a.endA-a.rAge);
   var dp=lst(s.dp,{partner:1,kids:1,parents:1});a.dp=dp;a.hh=dp.length>0;
   a.lv=n(s.lvAmt)||(BAND[s.lv]?BAND[s.lv][a.hh?1:0]:0);a.rlv=a.lv*.7; /* 退休生活費假設係而家嘅七成 */
@@ -983,6 +985,7 @@ function calc(){
   var ri=Math.min(a.inc,30000),mY=Math.max(0,Math.min(65,a.rAge)-age);
   a.mpfM=a.inc&&s.mpfc==='y'?(s.emp==='self'?(a.inc>=7100?ri*.05:0):ri*.05+(a.inc>=7100?ri*.05:0)):0;a.mpfF=a.mpfM*12*mY;a.mpfY=mY;
   a.retHave=n(s.h_mpf);a.retTot=a.retHave+a.mpfF; /* 投資市值會上落，唔計入退休準備 */
+  if(!a.ok){a.R=0;a.mpfF=0;a.retTot=a.retHave;} /* 未有年齡：唔計退休需要同日後供款 */
   a.T={em:a.unstable?a.emHi:a.emLo,ci:a.inc?a.ciLo:a.ciEst,li:a.liNeed,ac:a.lv*6,sv:a.gCost,inv:a.R,mpf:a.R};
   /* 壓力測試：每件事分開計，唔會將唔同時間嘅事加埋 */
   a.evs=EVK.filter(function(k){return s['e_'+k];}).map(function(k){
@@ -1121,7 +1124,7 @@ function rWait(){
     d.map(function(x){return '<i style="width:'+(x[1]/pub*100)+'%" title="'+x[0]+'"></i>';}).join('')+'</div></div>'+
     '<div class="wrow"><div class="wrow-h"><span>私家醫療</span><span class="num" style="color:var(--mk-brand-ink)">約 '+wk(pri)+'</span></div><div class="wbar pri" style="width:'+Math.max(2.5,pri/pub*100)+'%"><i style="width:100%"></i></div></div>'+
     '<ul class="wsteps">'+d.map(function(x){return '<li><b>'+x[0]+'</b><span class="p1">公立：'+x[2]+'</span><span class="p2">私家：'+x[4]+'</span></li>';}).join('')+'</ul>'+
-    (c?'<p class="cost">私家醫療快，但費用不輕：'+c+'</p>':'');
+    (cond==='tumour'&&c?'<p class="cost">私家醫療快，但費用不輕：'+c+'</p>':'<p class="cost">私家醫療快，但費用不輕：一次住院的平均賬單約 '+money((HB[s.room]||HB.std)[1])+'（'+(HB[s.room]||HB.std)[0]+'，保險業聯會 2022 年個人醫保索償）。</p>');
   $('waitSrc').textContent=(live?'專科門診及手術輪候時間為醫院管理局公布數字（'+(EXT.sopPeriod||EXT.opsPeriod)+'）；其他為一般參考情況。':'輪候時間為參考情景，因醫院聯網及病情分流而異。')+'如醫生評估為緊急個案，公立醫院會優先處理。';
 }
 
@@ -1224,7 +1227,9 @@ function haveLine(o){
     :'<p class="note warnbox">已有約 '+big(o.have)+'。'+base+'<b class="hl r">仍差約 '+big(o.gap)+'</b>。</p>';
 }
 function rTest(a){
-  $$('.quick').forEach(function(q){q.hidden=a.ok&&!!a.lv;});
+  $$('.quick').forEach(function(q){q.hidden=a.ok&&!!a.lv;q.querySelector('.quick-t').textContent=a.bad?'年齡要介乎 18 至 80 歲，請再填：':'先填這兩項，便可以計算金額：';});
+  $$('[data-w=age]').forEach(function(e){e.hidden=!a.bad;});
+  var ra=n(s.rAge);$$('[data-w=rAge]').forEach(function(e){e.hidden=!(a.ok&&ra&&ra<=a.age);e.querySelector('b').textContent=a.rAge;});
   $('evPills').innerHTML=EVK.map(function(k){return '<button type="button" class="pill evp" data-ev="'+k+'" aria-pressed="'+!!s['e_'+k]+'" style="--c:var(--mk-cat-'+EV[k].c+')"><i class="mk-dot"></i>'+(s['e_'+k]?'':'＋ ')+EV[k].n+'</button>';}).join('');
   $('tl2').innerHTML=!a.ok?'<p class="note todo">填上年齡，便會在你的時間線上標出這些事。</p>':a.evs.length?timeline(a,true)+
     (a.on.die?'<p class="fine dienote">「比預期早離開」不畫在時間線上，因為它和其他事不會同時發生；它的影響見下表。</p>':'')+
@@ -1240,14 +1245,14 @@ function rTest(a){
           '<div class="er-n"><b><i class="mk-dot"></i>'+d.n+'</b>'+set+'</div>'+
           '<div class="er-f"><span class="er-l">有多常發生？</span><div id="erf-'+k+'"></div></div>'+
           '<div class="er-c"><span class="er-l">需要多少錢？</span><div id="era-'+k+'"></div><details class="how"><summary>怎樣計？</summary><div id="err-'+k+'"></div></details></div>'+
-          (o.pend?'<div class="er-s"><span class="fine">填上年齡和依靠你的人後便會計算。</span>':o.auto?'<div class="er-s"><span class="er-l">你現時的準備（四桶金）</span>':o.none?'<div class="er-s"><span class="fine">暫時不需要準備這一項。</span>':'<div class="er-s"><span class="er-l">這筆錢打算從哪裡來？</span><select data-k="s_'+k+'"><option value="0">請選擇</option>'+SRCO[k].map(function(v){return '<option value="'+v+'"'+(o.ans===v?' selected':'')+'>'+SRC[v]+'</option>';}).join('')+'</select>'+
+          (o.pend?'<div class="er-s"><span class="fine">填上年齡和依靠你的人後便會計算。</span>':o.auto?'<div class="er-s"><span class="er-l">你現時的準備（四桶金）</span>':o.none?'<div class="er-s"><span class="fine">暫時不需要；如有家人依靠你或有按揭，便需要這一項。</span>':'<div class="er-s"><span class="er-l">這筆錢打算從哪裡來？</span><select data-k="s_'+k+'"><option value="0">請選擇</option>'+SRCO[k].map(function(v){return '<option value="'+v+'"'+(o.ans===v?' selected':'')+'>'+SRC[v]+'</option>';}).join('')+'</select>'+
             '')+(!o.auto&&!o.none&&!o.pend&&o.hk&&AMT[o.hk]?'<label class="itin"><span>'+HQ[o.hk]+'</span><input type="text" data-m data-k="h_'+o.hk+'" inputmode="numeric" placeholder="可留空"></label>':'')+
             '<div id="erh-'+k+'"></div></div></div>';}).join('');
     $$('#evTbl [data-k]').forEach(fmtIn);
   }
   a.evs.forEach(function(o){var k=o.k;
     $('erf-'+k).innerHTML=facts(k,a,true,o);
-    $('era-'+k).innerHTML=(evOk(o,a)?'<b class="er-amt">'+evAmt(o,a)+'</b>':'<span class="fine">'+(o.pend?'填上年齡後便會計算':o.none?'暫時沒有人依靠你，亦沒有負債':k==='infl'&&!a.ok?'填上年齡和生活水平後便會計算':'揀選生活水平後便會計算')+'</span>')+'<p class="er-i">'+impactLine(o,a)+'</p>';
+    $('era-'+k).innerHTML=(evOk(o,a)?'<b class="er-amt">'+evAmt(o,a)+'</b>':'<span class="fine">'+(o.pend?'填上年齡後便會計算':o.none?'未有填寫依靠你的人或負債':k==='infl'&&!a.ok?'填上年齡和生活水平後便會計算':'揀選生活水平後便會計算')+'</span>')+'<p class="er-i">'+impactLine(o,a)+'</p>';
     $('err-'+k).innerHTML=receipt(o,a);
     $('erh-'+k).innerHTML=o.none||o.pend?'':o.auto?autoLine(o,a):(o.ans&&!(k==='op'&&o.ans===3)?'<p class="er-r">'+ansTxt(k,o.ans)+'</p>':'')+haveLine(o);});
   $('opBox').hidden=!(a.on.op);if(a.on.op)rWait();
@@ -1287,7 +1292,7 @@ function target(i,a){
   if(i==='em')return a.lv?money(a.emLo)+' 至 '+money(a.emHi)+'（3 至 6 個月生活費'+(a.unstable?'；收入不固定，以 6 個月為目標':'')+'）':'3 至 6 個月生活費';
   if(i==='med')return '住院及手術費用，確保生病時有得選擇';
   if(i==='ci')return a.inc?big(a.ciLo)+' 至 '+big(a.ciHi)+'（3 至 5 年年薪）':'3 至 5 年年薪'+(a.ciEst?'。未填收入；最少要應付兩年生活費及治療開支，約 '+big(a.ciEst):'')+' <button type="button" class="lnk no-print" data-go="plan">填寫每月收入</button>';
-  if(i==='li'){if(!a.liNeed)return '暫時沒有人依靠你，亦沒有負債';
+  if(i==='li'){if(!a.liNeed)return '未有填寫依靠你的人或負債，所以暫時不需要；如有，便需要這一項';
     return big(a.liNeed)+'（'+[a.debt?'按揭及負債 '+big(a.debt):'',a.liFam?'家用 '+money(a.famAmt)+' × 12 個月 × '+a.depY+' 年':'',a.hh&&a.gFam?'為家人準備的心願 '+big(a.gFam):''].filter(Boolean).join(' ＋ ')+'）';}
   if(i==='ac')return a.lv?'停工半年的生活費約 '+big(a.lv*6)+'，另加治療開支':'停工期間的生活費及治療開支';
   if(i==='sv')return a.gCost?'想做的事合共 '+big(a.gCost)+'，按年期分階段準備':a.goals.length?'為想做的事按年期分階段準備（未填費用）':'為將來幾年要用的錢準備專款';
@@ -1321,7 +1326,9 @@ function attnItems(a){var L=[];
 }
 function attnHtml(a){
   var L=attnItems(a);
-  if(L.length)return '<ol class="attn">'+L.map(function(x){return '<li>'+x[2]+'</li>';}).join('')+'</ol>';
+  if(L.length){var U=['li','ci','ac','em'].filter(function(i){return a.iS[i]==='na'&&a.T[i]>0;}).map(function(i){return HVS[i]+'約 '+big(a.T[i]);});
+    if(a.iS.med==='na')U.unshift('醫療');
+    return '<ol class="attn">'+L.map(function(x){return '<li>'+x[2]+'</li>';}).join('')+'</ol>'+(U.length?'<p class="fine">未填：'+U.join('、')+'。</p>':'');}
   var N=[['li',a.T.li],['ci',a.T.ci],['em',a.T.em]].filter(function(x){return x[1]>0;});
   if(!N.length)return '<p class="fine">在上面填上年齡和生活水平，便會計算需要的金額。</p>';
   return '<p>按你的計劃，<b class="hl">如果今天發生</b>，需要的支撐約為：</p><ul class="attn">'+N.map(function(x){return '<li><b>'+HVS[x[0]]+'</b>：約 '+big(x[1])+'</li>';}).join('')+'</ul>'+
