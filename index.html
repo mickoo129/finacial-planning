@@ -143,6 +143,8 @@
 .mk-kpi.hero::before{display:none}
 .mk-kpi.hero .mk-kpi-t,.mk-kpi.hero .mk-kpi-s{color:#CFE7E1}
 .mk-kpi.hero .mk-kpi-v{color:#fff}
+/* 手機：兩張一行，第一張 .hero 獨佔一行 */
+@media (max-width:480px){.mk-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mk-kpi{padding:8px 10px 9px 14px}.mk-kpi-v{font-size:22px}.mk-kpis>.mk-kpi.hero{grid-column:1/-1}}
 /* 表格分色：<tr class="mk-row mk-cat-N">，第一格左邊分類色條、成行分類淺底 */
 tr.mk-row>td{background:var(--c-soft,#fff)}
 tr.mk-row>td:first-child{box-shadow:inset 5px 0 0 var(--c,var(--mk-brand))}
