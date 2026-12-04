@@ -101,8 +101,10 @@
 /* 選中：白色膠囊、字用該分類文字色，色點保留分類色 */
 .mk-tab.on,.mk-tab.active,.mk-tab[aria-selected="true"],.mk-tab[aria-pressed="true"],.mk-tab[aria-current="page"]{background:#fff;color:var(--c-ink);font-weight:700}
 .mk-tab.on::before,.mk-tab.active::before,.mk-tab[aria-selected="true"]::before,.mk-tab[aria-pressed="true"]::before,.mk-tab[aria-current="page"]::before{box-shadow:none}
-/* 平板同手機（≤1023px）：分頁掣落第二行，一行過左右捲 */
-@media (max-width:1023px){.mk-header .mk-bar,.mk-header.mk-bar{flex-wrap:wrap;height:auto;min-height:0;align-content:flex-start;row-gap:8px;column-gap:10px;padding-top:10px;padding-bottom:8px}.mk-bar>.mk-title{flex:1}.mk-header .mk-bar>.mk-tabs,.mk-header.mk-bar>.mk-tabs{order:3;flex:none;width:100%;margin:0}}
+/* 觸控裝置（手機、平板）：分頁掣最少 40px 高，長者唔易撳錯 */
+@media (pointer:coarse){.mk-tab{min-height:40px;padding:8px 12px}}
+/* 平板（包括 iPad 橫向 1024px）同手機（≤1279px）：分頁掣落第二行，一行過左右捲 */
+@media (max-width:1279px){.mk-header .mk-bar,.mk-header.mk-bar{flex-wrap:wrap;height:auto;min-height:0;align-content:flex-start;row-gap:8px;column-gap:10px;padding-top:10px;padding-bottom:8px}.mk-bar>.mk-title{flex:1}.mk-header .mk-bar>.mk-tabs,.mk-header.mk-bar>.mk-tabs{order:3;flex:none;width:100%;margin:0}}
 .mk-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
 /* 分享呢個方案（同列印按鈕一樣樣式） */
 .mk-share-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--mk-brand);background:var(--mk-surface);color:var(--mk-brand-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -115,6 +117,33 @@
 .mk-print-btn>.mk-long{margin-left:-2px} /* 「列印 / 存 PDF」保留一個空格 */
 /* 手機：按鈕字縮短（「分享」「列印」） */
 @media (max-width:480px){.mk-long{display:none}.mk-print-btn,.mk-share-btn{padding:0 10px}}
+/* ---- 重點表達（2026 年 12 月）：評級標籤、一眼總結卡、表格分色 ---- */
+/* 評級標籤：只用喺「保障夠唔夠」；r0 沒有保障、r1 非常低、r2 中等、r3 相對安全、r9 未填／未確認 */
+.mk-rate{display:inline-flex;align-items:center;gap:5px;padding:2px 10px 2px 8px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
+.mk-rate::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
+.mk-rate.r0{background:#D32F2F;color:#fff}
+.mk-rate.r1{background:#E65100;color:#fff}
+.mk-rate.r2{background:#F9B800;color:#3B2A00}
+.mk-rate.r3{background:#9BD3A0;color:#14532D}
+.mk-rate.r9{background:#E2E6E5;color:#4A5756}
+/* 一眼總結卡：放喺結果同列印版頂，3–4 張；第一張可以用 .hero（深青綠） */
+.mk-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.mk-kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--mk-line);border-radius:12px;padding:10px 12px 11px 16px;break-inside:avoid}
+.mk-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--mk-brand))}
+.mk-kpi-t{font-size:12px;color:var(--mk-muted)}
+.mk-kpi-v{font-family:"Barlow","Noto Sans HK",system-ui,sans-serif;font-size:28px;font-weight:700;line-height:1.15;margin-top:2px;color:var(--mk-ink)}
+.mk-kpi-v small{font-size:14px;font-weight:600;margin-left:2px}
+.mk-kpi-s{font-size:11.5px;color:var(--mk-muted);margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mk-kpi.hero{display:block;margin:0;background:linear-gradient(135deg,var(--mk-deep),#0B7A5B);border:0}
+.mk-kpi.hero::before{display:none}
+.mk-kpi.hero .mk-kpi-t,.mk-kpi.hero .mk-kpi-s{color:#CFE7E1}
+.mk-kpi.hero .mk-kpi-v{color:#fff}
+/* 表格分色：<tr class="mk-row mk-cat-N">，第一格左邊分類色條、成行分類淺底 */
+tr.mk-row>td{background:var(--c-soft,#fff)}
+tr.mk-row>td:first-child{box-shadow:inset 5px 0 0 var(--c,var(--mk-brand))}
+/* 準備程度進度條：<div class="mk-meter"><i style="width:40%"></i></div> */
+.mk-meter{height:7px;border-radius:99px;background:#E7ECEB;overflow:hidden;min-width:60px}
+.mk-meter>i{display:block;height:100%;border-radius:99px;background:var(--c,var(--mk-brand))}
 /* ===== MKPA 統一標準 完 ===== */
 
 /* ===== 理財需求分析：工具自己嘅樣式 ===== */
@@ -536,7 +565,15 @@ body[data-tab="plan"] #p-plan,body[data-tab="test"] #p-test,body[data-tab="bk"] 
 .stbl td small{display:block;color:var(--mk-muted);font-size:12.5px}
 .stbl td.num{font:700 15px var(--mk-num);white-space:nowrap}
 .stbl .bkr td{background:var(--mk-bg);font-weight:700;color:var(--mk-deep);padding:5px 6px}
+#p-sum .stbl .mk-rate{margin:1px 0}#p-sum .stbl td small{margin-top:2px}
+.stbl tr.mk-row>td{border-bottom-color:#fff}
+.stbl .emo{margin-right:4px}
+.attn .mk-rate{vertical-align:1px;margin-right:2px}
+.rate-lg{margin-top:10px;line-height:2}.rate-lg .mk-rate{margin-right:2px}
+#sumKpi{margin-bottom:16px}
 @media print{
+  #sumKpi{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}#sumKpi .mk-kpi{padding:5px 8px 6px 11px}#sumKpi .mk-kpi-v{font-size:17pt}#sumKpi .mk-kpi-t,#sumKpi .mk-kpi-s{font-size:8pt}
+  .rate-lg{font-size:7.5pt;line-height:1.7;margin-top:4px}.mk-rate{font-size:7.5pt;padding:0 6px 0 5px}
   .evc{break-inside:avoid}
   .stbl{font-size:9pt}.stbl td{padding:2px 4px}.stbl td.num{font-size:9.5pt}.stbl .bkr td{padding:2px 4px}
   .attn li,.sumline{font-size:9.5pt;line-height:1.45}#sumAttnCard{padding:6px 10px!important;border:1px solid #F1D9A6!important}
@@ -749,30 +786,32 @@ body[data-tab="plan"] #p-plan,body[data-tab="test"] #p-test,body[data-tab="bk"] 
 
 <!-- ===== 4. 總結（亦係 PDF）===== -->
 <section class="panel" id="p-sum">
+  <div class="mk-kpis" id="sumKpi"></div>
   <div class="card">
-    <h2>我的人生計劃</h2>
+    <h2>🧭 我的人生計劃</h2>
     <p class="sumline" id="sumPlan"></p>
     <div id="tl3"></div>
   </div>
   <div class="card" id="sumAttnCard">
-    <h2>最需要留意</h2>
+    <h2>🔎 最需要留意</h2>
     <div id="sumAttn"></div>
   </div>
   <div class="plan-grid">
     <div class="card">
-      <div id="sumEvBox"><h2>如果遇上這些事</h2><div id="sumEv"></div></div>
-      <h2 style="margin-top:16px">四桶金：需要與已有</h2>
+      <div id="sumEvBox"><h2>⛅ 如果遇上這些事</h2><div id="sumEv"></div></div>
+      <h2 style="margin-top:16px">🪣 四桶金：需要與已有</h2>
       <p class="fine">「需要」按你的計劃計算，是如果今天發生需要的金額。</p>
       <div id="sumBk"></div>
+      <p class="fine rate-lg">評級：<span class="mk-rate r0">沒有保障</span> 0%　<span class="mk-rate r1">非常低</span> 少於 40%　<span class="mk-rate r2">中等</span> 40%–79%　<span class="mk-rate r3">相對安全</span> 80% 或以上　<span class="mk-rate r9">未填／未確認</span><br>以「已有 ÷ 需要」計，只用您自己填的金額或回答；醫療按保障種類評（全數賠償為相對安全，有上限或只有公司醫療為中等）。只作參考，以您提供的資料計算。</p>
     </div>
     <div class="card">
-      <h2>四桶金金字塔</h2>
+      <h2>🔺 四桶金金字塔</h2>
       <div class="pyr" id="pyr2"></div>
       <div class="legend"><span class="st ok">足夠</span><span class="st warn">未足夠／未有安排</span><span class="st unk">已有，未確認</span><span class="st na">未填</span></div>
     </div>
   </div>
   <div class="card" style="margin-top:16px" id="fcCard">
-    <h2>今日最想先了解哪一桶？</h2>
+    <h2>🎯 今日最想先了解哪一桶？</h2>
     <p class="lead">不需要一次過處理所有事情。揀一桶你最想先了解的。</p>
     <div class="pills" data-set="fc" id="fcPills" style="margin-top:10px"></div>
     <div id="focus"></div>
@@ -1274,6 +1313,33 @@ function impactLine(o,a){
 }
 var STT={ok:['ok','足夠'],part:['warn','未足夠'],unk:['unk','已有，未確認是否足夠'],want:['warn','未有安排'],na:['na','未填'],none:['na','暫時不需要']};
 var BST={ok:'足夠',warn:'未足夠／未有安排',unk:'已有，未確認',na:'未填'};
+/* ===== 重點表達（MKPA 標準 2026-12）：評級標籤只由客人自己填嘅金額或答案決定（已有 ÷ 需要）；冇資料一律灰色 ===== */
+var EMO={em:'💵',med:'🏥',ci:'🩺',ac:'🦺',li:'👨‍👩‍👧',sv:'💰',an:'💰',inv:'📈',mpf:'📈'},EVE={op:'🏥',ill:'🩺',acc:'🦺',job:'💼',die:'👨‍👩‍👧',long:'⏳',infl:'🛒'};
+function ratioR(x){return x<=0?['r0','沒有保障']:x<.4?['r1','非常低']:x<.8?['r2','中等']:['r3','相對安全'];}
+function rc(r){return r?'<span class="mk-rate '+r[0]+'">'+r[1]+'</span>':'';}
+function rateOf(i,a){var x=a.iS[i],h=n(s['h_'+i]),t=a.T[i]||0;
+  if(i==='inv'||x==='none')return null;
+  if(x==='na')return ['r9','未填'];if(x==='unk')return ['r9','未確認'];if(x==='want')return ['r0','沒有保障'];
+  if(i==='med')return x==='ok'?['r3','相對安全']:['r2','中等'];
+  if(i==='mpf')return a.R?ratioR(a.retTot/a.R):['r9','未確認'];
+  if(x==='ok')return ['r3','相對安全'];
+  return t?ratioR(h/t):['r9','未確認'];}
+function kpiHtml(a){
+  var K=[],P=['em','ci','li','ac'].filter(function(i){var t=a.T[i]||0;return t>0&&(n(s['h_'+i])>0||a.iS[i]==='want');}),
+      tn=0,th=0;P.forEach(function(i){var t=a.T[i];tn+=t;th+=Math.min(t,n(s['h_'+i]));});
+  K.push('<div class="mk-kpi hero"><div class="mk-kpi-t">🧭 人生計劃需要</div><div class="mk-kpi-v">'+(a.ok&&a.lv?big(a.planCost):'—')+'</div><div class="mk-kpi-s">'+(a.ok&&a.lv?'未來 '+a.workY+' 年的工作收入要支撐（今日幣值）':'填上年齡和生活水平便會計算')+'</div></div>');
+  if(P.length){var pc=Math.round(th/tn*100);
+    K.push('<div class="mk-kpi"><div class="mk-kpi-t">🛡️ 保障已準備</div><div class="mk-kpi-v">'+pc+'<small>%</small></div><div class="mk-kpi-s">'+rc(ratioR(th/tn))+'<span>以已填的 '+P.length+' 項計</span></div><div class="mk-meter" style="margin-top:6px"><i style="width:'+Math.min(100,pc)+'%"></i></div></div>');}
+  else K.push('<div class="mk-kpi mk-cat-7"><div class="mk-kpi-t">🛡️ 保障已準備</div><div class="mk-kpi-v">—</div><div class="mk-kpi-s">'+rc(['r9','未填'])+'<span>填上已有的大約金額便會計算</span></div></div>');
+  var G=[];BK.forEach(function(b){b.it.forEach(function(i){var t=a.T[i]||0,h=n(s['h_'+i]);
+    if(a.iS[i]!=='part')return;if(i==='mpf')G.push([a.R-a.retTot,'退休準備',5]);else if(AMT[i]&&t>h)G.push([t-h,HVS[i],HVCAT[i]]);});});
+  a.evs.forEach(function(o){if(o.gap&&!o.hk)G.push([o.gap,EV[o.k].n,EV[o.k].c]);});
+  G.sort(function(p,q){return q[0]-p[0];});
+  K.push(G.length?'<div class="mk-kpi mk-cat-'+G[0][2]+'"><div class="mk-kpi-t">📉 最大缺口</div><div class="mk-kpi-v">'+big(G[0][0])+'</div><div class="mk-kpi-s">'+G[0][1]+'仍差的金額</div></div>':
+    '<div class="mk-kpi mk-cat-7"><div class="mk-kpi-t">📉 最大缺口</div><div class="mk-kpi-v">—</div><div class="mk-kpi-s">'+(P.length?'已填的項目暫未見缺口':'未填已有金額，未能計算')+'</div></div>');
+  var N=attnItems(a).length;
+  K.push('<div class="mk-kpi" style="--c:#D99A1C"><div class="mk-kpi-t">🔎 需要留意</div><div class="mk-kpi-v">'+N+'<small>項</small></div><div class="mk-kpi-s">'+(N?'見下面「最需要留意」':'暫時沒有')+'</div></div>');
+  return K.join('');}
 function pyramid(a){
   var C={ok:['#E6F6EE','#00A758','#00753E'],warn:['#FFF5DC','#D99A1C','#8A5B00'],unk:['#F3FAF6','#8CCFAB','#00753E'],na:['#F5F5F5','#B8BEC2','#6F7377']};
   function hw(y){return (y-16)*156/226;}
@@ -1313,15 +1379,15 @@ function gapTxt(i,a){if(i==='inv'||i==='mpf')return '';var h=n(s['h_'+i]),t=a.T[
 /* 最需要留意：只列客人自己講過嘅嘢（填咗金額但唔夠、自己答借／未想過、有但未確認）；乜都未講就列「如果今天發生」需要幾多 */
 function attnItems(a){var L=[];
   BK.forEach(function(b){b.it.forEach(function(i){var x=a.iS[i],t=a.T[i]||0,h=n(s['h_'+i]);
-    if(x==='part'&&i==='med')L.push([0,1e12,'<b>醫療</b>：'+(s.mt==='corp'?'只有公司醫療，<b class="hl r">轉工、失業或退休後便沒有</b>':'有保障上限，<b class="hl r">大手術、癌症治療等大額開支可能不足夠</b>')]);
-    else if(x==='part'&&i==='mpf')L.push([0,a.R-a.retTot,'<b>退休準備</b>：需要約 '+big(a.R)+'，強積金連日後供款約 '+big(a.retTot)+'，<b class="hl r">仍差約 '+big(a.R-a.retTot)+'</b>']);
-    else if(x==='part')L.push([0,t-h,'<b>'+HVS[i]+'</b>：需要約 '+big(t)+'，已有約 '+big(h)+'，<b class="hl r">仍差約 '+big(t-h)+'</b>']);
-    if(x==='want')L.push([1,t,'<b>'+HVS[i]+'</b>：你選了「'+(a.why[i]||'')+'」，即是<b class="hl r">未有安排</b>'+(t?'；需要約 '+big(t):'')]);
-    if(x==='unk'&&i!=='inv')L.push([2,t,'<b>'+HVS[i]+'</b>：已有，但<b class="hl">未確認是否足夠</b>'+(AMT[i]&&t?'（需要約 '+big(t)+'）':'')]);});});
+    if(x==='part'&&i==='med')L.push([0,1e12,rc(rateOf(i,a))+' <b>醫療</b>：'+(s.mt==='corp'?'只有公司醫療，<b class="hl r">轉工、失業或退休後便沒有</b>':'有保障上限，<b class="hl r">大手術、癌症治療等大額開支可能不足夠</b>')]);
+    else if(x==='part'&&i==='mpf')L.push([0,a.R-a.retTot,rc(rateOf(i,a))+' <b>退休準備</b>：需要約 '+big(a.R)+'，強積金連日後供款約 '+big(a.retTot)+'，<b class="hl r">仍差約 '+big(a.R-a.retTot)+'</b>']);
+    else if(x==='part')L.push([0,t-h,rc(rateOf(i,a))+' <b>'+HVS[i]+'</b>：需要約 '+big(t)+'，已有約 '+big(h)+'，<b class="hl r">仍差約 '+big(t-h)+'</b>']);
+    if(x==='want')L.push([1,t,rc(['r0','沒有保障'])+' <b>'+HVS[i]+'</b>：你選了「'+(a.why[i]||'')+'」，即是<b class="hl r">未有安排</b>'+(t?'；需要約 '+big(t):'')]);
+    if(x==='unk'&&i!=='inv')L.push([2,t,rc(['r9','未確認'])+' <b>'+HVS[i]+'</b>：已有，但<b class="hl">未確認是否足夠</b>'+(AMT[i]&&t?'（需要約 '+big(t)+'）':'')]);});});
   a.evs.forEach(function(o){if(o.none||o.pend||o.ans!==2||o.k==='infl'||!evOk(o,a))return;
     var nm='<b>'+EV[o.k].n+'</b>：打算用'+(o.k==='long'?'強積金及自己的儲蓄應付多 10 年約 ':'自己的儲蓄應付約 ')+big(o.cost);
-    if(!o.have)L.push([1.5,o.cost,nm+'，<b class="hl r">未確認儲蓄是否足夠</b>'+(o.k==='long'?'':'，而且這筆儲蓄原本有其他用途')]);
-    else if(o.gap)L.push([0,o.gap,nm+'，已有約 '+big(o.have)+'，<b class="hl r">仍差約 '+big(o.gap)+'</b>']);});
+    if(!o.have)L.push([1.5,o.cost,rc(['r9','未確認'])+' '+nm+'，<b class="hl r">未確認儲蓄是否足夠</b>'+(o.k==='long'?'':'，而且這筆儲蓄原本有其他用途')]);
+    else if(o.gap)L.push([0,o.gap,rc(ratioR(o.have/o.need))+' '+nm+'，已有約 '+big(o.have)+'，<b class="hl r">仍差約 '+big(o.gap)+'</b>']);});
   return L.sort(function(p,q){return p[0]-q[0]||q[1]-p[1];}).slice(0,5);
 }
 function attnHtml(a){
@@ -1390,18 +1456,21 @@ function rSum(a){
   var p=[];if(a.lv)p.push('日常生活');if(a.retY)p.push('退休後 '+a.retY+' 年的生活');if(a.yS)p.push('伴侶的生活');if(a.yK)p.push('子女 '+a.yK+' 年的成長');if(a.yP)p.push('父母 '+a.yP+' 年的晚年');if(a.goals.length)p.push(a.goals.length+' 件想做的事');
   $('sumPlan').innerHTML=!a.ok?'<span class="fine">未填寫年齡。</span>':a.age+' 歲，計劃工作到 '+a.rAge+' 歲'+(a.lv?'，每月生活費約 '+money(a.lv):'')+'。'+
     '<b class="hl">未來 '+a.workY+' 年的工作收入</b>，要支撐'+(a.lv?'約 <b class="num">'+big(a.planCost)+'</b> 的人生計劃：':'')+p.join('、')+'。';
+  $('sumKpi').innerHTML=kpiHtml(a);
   $('tl3').innerHTML=a.ok?timeline(a,false):'';
   $('sumAttn').innerHTML=attnHtml(a);
   $('sumEvBox').hidden=!a.evs.length;
   $('sumEv').innerHTML='<table class="stbl"><thead><tr><th>如果發生</th><th>需要</th><th>你的打算</th></tr></thead><tbody>'+a.evs.map(function(o){
       var SRC=o.k==='long'||o.k==='infl'?SRC2:SRC1,res=o.pend?'<span class="fine">未填資料</span>':o.none?'<span class="fine">暫時不需要</span>':o.auto?'現有'+(o.hk==='ret'?'退休準備':HVS[o.hk]):o.ans?SRC[o.ans]:'<span class="fine">未回答</span>';
-      if(o.have&&o.need)res+='<br>'+(o.gap?st('warn','仍差 '+big(o.gap)):st('ok','足以應付'))+(o.need!==o.cost?'<small>'+(o.hk==='ci'?'危疾以 3 年年薪計':o.hk==='li'?'人壽以今天的情況計':'')+'</small>':'');
-      else if(o.ans===1||o.ans===4)res+='<br>'+st('warn','未有安排');else if(o.k==='op'&&o.ans===3){var M=MT[s.mt];res+='<br>'+(M?st(M[1]==='ok'?'ok':M[1]==='part'?'warn':'unk',M[1]==='ok'?'足夠':M[1]==='part'?'未必足夠':'未確認'):st('unk','未確認類別'));}else if(o.ans===3)res+='<br>'+st('unk','未確認金額');else if(o.ans===2&&evOk(o,a)&&o.k!=='infl')res+='<br>'+st('unk','未確認儲蓄');
-      return '<tr><td><b style="--c:var(--mk-cat-'+EV[o.k].c+')"><i class="mk-dot"></i> '+EV[o.k].n+'</b>'+(EV[o.k].g&&a.ok?'<small>'+o.E+' 歲'+(o.m?'，停工 '+durTxt(o.m):'')+'</small>':'')+'</td><td class="num">'+(evOk(o,a)?evAmt(o,a):'—')+'</td><td>'+res+'</td></tr>';}).join('')+'</tbody></table>';
+      var R1=o.k!=='long'&&o.k!=='infl'; /* 活到 100、物價上升唔係「保障夠唔夠」，照用原本狀態 */
+      if(o.have&&o.need)res+='<br>'+(R1?rc(ratioR(o.have/o.need))+(o.gap?' <span class="fine">仍差 '+big(o.gap)+'</span>':''):(o.gap?st('warn','仍差 '+big(o.gap)):st('ok','足以應付')))+(o.need!==o.cost?'<small>'+(o.hk==='ci'?'危疾以 3 年年薪計':o.hk==='li'?'人壽以今天的情況計':'')+'</small>':'');
+      else if(o.ans===1||o.ans===4)res+='<br>'+(R1?rc(['r0','沒有保障'])+' <span class="fine">未有安排</span>':st('warn','未有安排'));else if(o.k==='op'&&o.ans===3){var M=MT[s.mt];res+='<br>'+(M&&M[1]!=='unk'?rc(M[1]==='ok'?['r3','相對安全']:['r2','中等'])+' <span class="fine">'+(M[1]==='ok'?'足夠':'未必足夠')+'</span>':rc(['r9','未確認'])+' <span class="fine">未確認類別</span>');}else if(o.ans===3)res+='<br>'+rc(['r9','未確認'])+' <span class="fine">未確認金額</span>';else if(o.ans===2&&evOk(o,a)&&o.k!=='infl')res+='<br>'+(R1?rc(['r9','未確認'])+' <span class="fine">未確認儲蓄</span>':st('unk','未確認儲蓄'));
+      return '<tr class="mk-row mk-cat-'+EV[o.k].c+'"><td><b>'+EVE[o.k]+' '+EV[o.k].n+'</b>'+(EV[o.k].g&&a.ok?'<small>'+o.E+' 歲'+(o.m?'，停工 '+durTxt(o.m):'')+'</small>':'')+'</td><td class="num">'+(evOk(o,a)?evAmt(o,a):'—')+'</td><td>'+res+'</td></tr>';}).join('')+'</tbody></table>';
   $('sumBk').innerHTML=BK.map(function(b,bi){
       return '<table class="stbl stbk">'+(bi?'':'<thead><tr><th>支撐</th><th>需要</th><th>已有</th></tr></thead>')+'<tbody><tr class="bkr"><td colspan="3">'+b.name+' '+st(a.bS[b.id],BST[a.bS[b.id]])+'</td></tr>'+b.it.map(function(i){var S=STT[a.iS[i]],h=n(s['h_'+i]),t=a.T[i];
         var need=i==='inv'?'<span class="fine">不計入退休準備</span>':AMT[i]?(t?big(t):'—'):'<span class="fine">'+{med:'住院及手術',an:'退休每月收入',inv:'長線增長',mpf:'長線累積'}[i]+'</span>';
-        return '<tr><td>'+chip(i)+'</td><td class="num">'+(i==='li'&&!t?'—':need)+'</td><td>'+(h?'<span class="num">'+big(h)+'</span> ':'')+st(S[0],i==='inv'&&a.iS.inv==='unk'?'已有（市值會上落）':a.iS[i]==='part'&&i==='mpf'?'退休準備仍差 '+big(a.R-a.retTot):a.iS[i]==='part'&&AMT[i]?'仍差 '+big(t-h):i==='med'&&MT[s.mt]&&a.iS.med!=='na'?(a.iS.med==='part'?(s.mt==='corp'?'只有公司醫療':'有保障上限'):a.iS.med==='ok'?'足夠':S[1]):S[1])+'</td></tr>';}).join('')+'</tbody></table>';}).join('');
+        var x=a.iS[i],r=rateOf(i,a),det=i==='inv'&&x==='unk'?'已有（市值會上落）':x==='part'&&i==='mpf'?'退休準備仍差 '+big(a.R-a.retTot):x==='part'&&AMT[i]?'仍差 '+big(t-h):i==='med'&&MT[s.mt]&&x!=='na'?(x==='part'?(s.mt==='corp'?'只有公司醫療':'有保障上限'):x==='ok'?'足夠':S[1]):x==='unk'?'已有，未確認是否足夠':x==='want'?'未有安排':x==='ok'||x==='na'?'':S[1];
+        return '<tr class="mk-row mk-cat-'+HVCAT[i]+'"><td><span class="emo">'+EMO[i]+'</span>'+chip(i)+'</td><td class="num">'+(i==='li'&&!t?'—':need)+'</td><td>'+(h?'<span class="num">'+big(h)+'</span> ':'')+(r?rc(r)+(det?'<small>'+det+'</small>':''):st(S[0],det||S[1]))+'</td></tr>';}).join('')+'</tbody></table>';}).join('');
   $('pyr2').innerHTML=pyramid(a);
   $('fcPills').innerHTML=BK.map(function(b){return '<button type="button" class="pill" data-v="'+b.id+'" aria-pressed="'+(s.fc===b.id)+'">'+b.name+'</button>';}).join('');
   $('focus').innerHTML=s.fc&&a.bS[s.fc]?detail(s.fc,a):'';
