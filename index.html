@@ -60,12 +60,8 @@
 .mk-print-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--mk-brand);background:var(--mk-surface);color:var(--mk-brand-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
 .mk-print-btn:hover{background:var(--mk-brand-soft)}
 .mk-print-head{display:none}
-/* MKPA 工具箱連結（頁尾，電子名片同版權行之間；開新分頁；列印唔印） */
-.mk-home-link{margin:16px 0 0;font-family:var(--mk-sans);font-size:14px;line-height:1.5}
-.mk-home-link a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.mk-home-link a:hover{text-decoration-thickness:2px}
-/* 頁尾最後兩行：一律靠左、「MKPA 工具箱」同版權行之間 8px，上面同電子名片隔 16px（2026-12 統一）*/
-@media screen{.mk-home-link,.mk-home-link+.mk-copy{text-align:left!important}.mk-home-link{margin-top:16px!important;margin-bottom:0!important}.mk-home-link+.mk-copy{margin-top:8px!important;padding-top:0!important;border-top:0!important;font-size:13px!important}}
+/* 頁尾最後一行（版權行）：一律靠左，同上面電子名片隔 16px（2026-12 統一；MKPA 工具箱連結已經拎走）*/
+@media screen{.mk-copy{text-align:left!important;margin-top:16px!important;margin-bottom:0!important;padding-top:0!important;border-top:0!important;font-size:13px!important}}
 /* 列印保護提示（iPhone 主畫面 app 模式、app 內置瀏覽器唔支援列印時顯示） */
 .mk-printhelp{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:1000;width:min(440px,calc(100vw - 32px));background:#fff;color:var(--mk-ink);border:1px solid var(--mk-line);border-radius:14px;box-shadow:0 12px 32px -8px rgba(14,94,87,.35);padding:14px 16px;font-family:var(--mk-sans);font-size:14px;line-height:1.55}
 .mk-printhelp p{margin:0 0 10px}.mk-printhelp b{display:block;margin-bottom:2px;color:var(--mk-deep);font-size:15px}
@@ -74,7 +70,7 @@
 .mk-printhelp .mk-printhelp-copy{background:var(--mk-brand-fill);border-color:var(--mk-brand-fill);color:#fff}
 @media print{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .mk-no-print,.mk-print-btn,.mk-share-btn,.mk-toast,.mk-ecard-btn,.mk-home-link,.mk-printhelp{display:none!important}
+  .mk-no-print,.mk-print-btn,.mk-share-btn,.mk-toast,.mk-ecard-btn,.mk-printhelp{display:none!important}
   .mk-header{position:static}
   .mk-ecard{break-inside:avoid;padding:10px 14px;margin-top:14px}
   .mk-ecard-qr{display:block}
@@ -907,7 +903,6 @@ body[data-tab="plan"] #p-plan,body[data-tab="test"] #p-test,body[data-tab="bk"] 
   <p class="dis">本工具只供面談時作理財教育及初步需求分析之用，所有數字均為按假設及所選項目作出的簡化估算，並不構成任何保險或投資產品的要約、招攬或專業意見。實際保障需要、產品條款及保費，須經詳細財務需要分析後才能確定。投資涉及風險。</p>
   <p class="dis">估算假設：生活費為假設數字，可自行修改；退休後生活費按現時七成計；計劃預設計至 90 歲（可自行修改），全部以今日幣值表示（「物價不斷上升」一項為將來的金額）；子女供養至 22 歲，父母至 90 歲（未填年齡分別作 15 年及 20 年）；危疾保障參考 3 至 5 年年薪；人壽保障為未償還按揭及負債，加家用及開支乘以家人仍需依靠的年期（伴侶作 10 年），再加為家人準備的心願（例如子女升學）；退休準備以退休後每月生活費乘以退休年數計算，只計已有的強積金，以及（如選擇日後仍會供款）日後強積金強制性供款；投資市值會上落，不計入（僱主及僱員各按有關入息 5%，有關入息上限 $30,000、下限 $7,100，計至 65 歲），並假設扣除通脹後只是保本；通脹假設每年 2.5%；停工時間可自行選擇；「要遲多久才可以停止工作」為示意，按所涉金額相當於多少年生活費計算；應急資金、意外按停工半年生活費計算。</p>
   <p class="dis">資料來源：專科門診新症、白內障及全關節置換手術輪候時間取自醫院管理局開放數據（每季更新）；磁力共振輪候及私家醫療時間為一般參考情況，視乎醫院及醫生安排。私家手術收費、癌症醫療費用、危疾、意外及身故賠償數字取自《個人保險賠償報告》；患癌機會、平均預期壽命、住院人數及醫療保障覆蓋率取自醫院管理局香港癌症資料統計中心及政府統計處，詳見「理賠數據解讀」。一次住院的平均賬單取自香港保險業聯會《2022 年醫療索償數據調查》（個人保單，平均賬面金額）。</p>
-  <p class="mk-home-link"><a href="https://mkpa.netlify.app/" target="_blank" rel="noopener">MKPA 工具箱：更多實用工具 ↗</a></p>
   <p class="mk-copy">© <span class="mk-year">2026</span> Michael Koo Protection Alliance (MKPA). 版權所有。</p>
 </footer>
 </main>
